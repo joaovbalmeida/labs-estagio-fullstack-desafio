@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url  = env("DATABASE_URL")
+}
+
+enum PedidoStatus {
+  aberto
+  em_andamento
+  concluido
+}
+
+enum PedidoPrioridade {
+  baixa
+  media
+  alta
+}
+
+model Pedido {
+  id        String           @id @default(cuid())
+  titulo    String
+  descricao String
+  status    PedidoStatus     @default(aberto)
+  prioridade PedidoPrioridade 
+  data_criacao DateTime         @default(now())
+
+  comentarios Comentario[]
+}
+
+model Comentario{
+  id        String           @id @default(cuid())
+  pedidoId  String
+  autor     String
+  mensagem  String
+  data DateTime         @default(now())
+
+  pedido    Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId])
+}
